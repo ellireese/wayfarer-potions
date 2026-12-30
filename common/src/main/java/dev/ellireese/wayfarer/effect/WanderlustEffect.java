@@ -1,13 +1,10 @@
 package dev.ellireese.wayfarer.effect;
 
-import com.mojang.brigadier.tree.CommandNode;
-import com.mojang.brigadier.tree.RootCommandNode;
 import dev.ellireese.wayfarer.WayfarerAttachments;
 import dev.ellireese.wayfarer.WayfarerConfig;
 import java.util.Set;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -72,14 +69,7 @@ public final class WanderlustEffect extends MobEffect {
                     message(player, "failed");
                 }
             } else {
-                Commands commands = level.getServer().getCommands();
-                RootCommandNode root = commands.getDispatcher().getRoot();
-                CommandNode ftbNamespace = root.getChild("ftbessentials");
-                if (ftbNamespace != null && ftbNamespace.getChild("rtp") != null) {
-                    commands.performPrefixedCommand(player.createCommandSourceStack(), "ftbessentials rtp");
-                } else if (root.getChild("rtp") != null) {
-                    commands.performPrefixedCommand(player.createCommandSourceStack(), "rtp");
-                } else {
+                if (!ExternalRtp.run(player, level.getServer().getCommands())) {
                     message(player, "disabled");
                 }
             }

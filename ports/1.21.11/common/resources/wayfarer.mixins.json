@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "dev.ellireese.wayfarer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ImbueRecipeMixin",
+    "MerchantOfferMixin",
+    "ClericOfferMixin",
+    "ItemStackMixin",
+    "ThrownSplashPotionMixin",
+    "LegacyBrewingMixin",
+    "LegacyPotionSlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "client.DialogScreensMixin",
+    "client.DialogScreenMixin"
+  ]
+}

@@ -1,0 +1,15 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraftVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.minecraftTarget.fabricApi}"
+}
+
+tasks.named('remapJar') {
+    archiveBaseName = 'wayfarer-potions-fabric'
+    archiveClassifier = "mc${rootProject.minecraftVersion}"
+}

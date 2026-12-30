@@ -1,7 +1,6 @@
 package dev.ellireese.wayfarer;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,6 +11,7 @@ import java.util.WeakHashMap;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -55,9 +55,9 @@ final class FriendshipRequests {
         var command = Commands.literal("wayfarerfriend");
         for (var response : Response.values()) {
             command.then(Commands.literal(response.name().toLowerCase(java.util.Locale.ROOT))
-                    .then(Commands.argument("request", StringArgumentType.word())
+                    .then(Commands.argument("request", UuidArgument.uuid())
                             .executes(context -> respond(context.getSource().getPlayerOrException(),
-                                    StringArgumentType.getString(context, "request"), response))));
+                                    UuidArgument.getUuid(context, "request"), response))));
         }
         dispatcher.register(command);
     }
@@ -144,9 +144,9 @@ final class FriendshipRequests {
         RETRY_AFTER.remove(player);
     }
 
-    private static int respond(ServerPlayer recipient, String token, Response response) {
+    private static int respond(ServerPlayer recipient, UUID token, Response response) {
         var request = REQUESTS.get(recipient);
-        if (request == null || !request.token().toString().equals(token)) {
+        if (request == null || !request.token().equals(token)) {
             message(recipient, "stale");
             return 0;
         }

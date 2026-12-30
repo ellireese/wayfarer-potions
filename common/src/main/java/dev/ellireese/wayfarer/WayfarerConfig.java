@@ -1,5 +1,6 @@
 package dev.ellireese.wayfarer;
 
+import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -20,6 +21,8 @@ import org.slf4j.LoggerFactory;
 
 public final class WayfarerConfig {
     private static final double DEFAULT_HEAD_DROP_CHANCE = 0.5;
+    private static final String CONFIG_HEADER = "// Wayfarer Potions configuration";
+    private static final Gson CONFIG_GSON = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
 
     public enum Potion {
         HOME("home", "compass", "splashToThrowerBed"),
@@ -75,31 +78,11 @@ public final class WayfarerConfig {
         try {
             if (Files.notExists(file)) {
                 Files.createDirectories(directory);
-                JsonObject json = new JsonObject();
-                json.add("_notes", configNotes());
-                json.addProperty("playerHeadDropsEnabled", false);
-                json.addProperty("playerHeadDropChance", playerHeadDropChance);
-                json.addProperty("potionStackingEnabled", false);
-                loaded.forEach((potion, values) -> {
-                    JsonObject section = new JsonObject();
-                    section.addProperty("enabled", values.enabled());
-                    section.addProperty("basePotion", values.basePotion().toString());
-                    section.addProperty("reagent", values.reagent().toString());
-                    section.add("disabledDimensions", new JsonArray());
-                    section.addProperty("clericTradeEnabled", values.clericTradeEnabled());
-                    if (potion.splashSetting != null) {
-                        section.addProperty(potion.splashSetting, values.specialSplash());
-                    }
-                    json.add(potion.id, section);
-                });
-                try (var writer = Files.newBufferedWriter(file, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
-                    new GsonBuilder().setPrettyPrinting().create().toJson(json, writer);
-                }
+                Files.writeString(file, formatConfig(defaultConfig(loaded)),
+                        StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             } else {
-                JsonObject json;
-                try (var reader = Files.newBufferedReader(file)) {
-                    json = JsonParser.parseReader(reader).getAsJsonObject();
-                }
+                String original = Files.readString(file);
+                var json = JsonParser.parseString(original).getAsJsonObject();
                 playerHeadDropsEnabled = readBoolean(json, "playerHeadDropsEnabled", "playerHeadDropsEnabled", false);
                 potionStackingEnabled = readBoolean(json, "potionStackingEnabled", "potionStackingEnabled", false);
                 var chance = json.get("playerHeadDropChance");
@@ -130,7 +113,9 @@ public final class WayfarerConfig {
                             readBoolean(fields, potion.id + ".clericTradeEnabled", "clericTradeEnabled", fallback.clericTradeEnabled()),
                             potion.splashSetting != null && readBoolean(fields, potion.id + "." + potion.splashSetting, potion.splashSetting, false)));
                 }
-                updateConfigFile(file, json);
+                if (!original.stripLeading().startsWith(CONFIG_HEADER) || json.has("_notes")) {
+                    updateConfigFile(file, json);
+                }
             }
         } catch (IOException | com.google.gson.JsonParseException | IllegalStateException e) {
             LOGGER.warn("Could not load Wayfarer Potions config. Using defaults.", e);
@@ -142,77 +127,112 @@ public final class WayfarerConfig {
         settings = Map.copyOf(loaded);
     }
 
-    private static JsonObject configNotes() {
-        var notes = new JsonObject();
-        notes.addProperty("editing", "Edit the server config for multiplayer or this instance's config for single-player. Restart after editing. These notes are ignored by the mod.");
-        notes.addProperty("playerHeadDropsEnabled", "Default false. Set to true to allow named heads to drop when one player kills another. Keep Inventory still prevents the drop.");
-        notes.addProperty("playerHeadDropChance", "Applies only when head drops are enabled. Use a number from 0 (never) to 1 (always). Default 0.5 means 50%.");
-        notes.addProperty("potionStackingEnabled", "Default false. Set to true to allow stacks of up to 16. Match this setting on client and server for consistent inventory previews.");
-        notes.addProperty("home", "Teleports each affected player to their own last recorded bed.");
-        notes.addProperty("returning", "Teleports each affected player to their own last recorded death location.");
-        notes.addProperty("wanderlust", "Chooses a separate random destination for each affected player in the current dimension. The built-in End restriction still applies.");
-        notes.addProperty("friendship", "Brew an unlinked potion and craft it with a player head. The linked player must be online and accept the request. No cleric variant.");
-        var groupSplash = new JsonObject();
-        groupSplash.addProperty("home.splashToThrowerBed", "Default false. If true, affected players go to the thrower's recorded bed. Without a player thrower or a recorded bed, the splash cannot teleport anyone.");
-        groupSplash.addProperty("wanderlust.splashSharedDestination", "Default false. If true, affected players share one destination chosen by Wayfarer. The built-in End restriction and cooldown apply, even with FTB Essentials installed.");
-        groupSplash.addProperty("friendship.splashEnabled", "Default false. If true, brew Friendship with gunpowder. A linked splash sends one consent request for the affected players. Unlinked splashes can be bound with a head.");
-        notes.add("groupSplash", groupSplash);
-        var potionSettings = new JsonObject();
-        potionSettings.addProperty("enabled", "Default true. Set to false to disable the potion's brewing, use, and any cleric trade or Friendship linking.");
-        potionSettings.addProperty("basePotion", "Potion ID for the brewing base. Default minecraft:awkward.");
-        potionSettings.addProperty("reagent", "Item ID for the brewing ingredient. Defaults are compass, ender pearl, chorus fruit, and eye of ender, respectively.");
-        potionSettings.addProperty("disabledDimensions", "List of dimension IDs where the potion cannot be used or take effect. Default empty. Example: [minecraft:the_nether].");
-        potionSettings.addProperty("clericTradeEnabled", "Default true. Set to false to disable that potion's Expert cleric trade, including existing offers. Friendship has no cleric trade.");
-        notes.add("potionSettings", potionSettings);
-        return notes;
+    private static JsonObject defaultConfig(Map<Potion, Settings> defaults) {
+        var config = new JsonObject();
+        config.addProperty("playerHeadDropsEnabled", false);
+        config.addProperty("playerHeadDropChance", DEFAULT_HEAD_DROP_CHANCE);
+        config.addProperty("potionStackingEnabled", false);
+        defaults.forEach((potion, values) -> {
+            var section = new JsonObject();
+            section.addProperty("enabled", values.enabled());
+            section.addProperty("basePotion", values.basePotion().toString());
+            section.addProperty("reagent", values.reagent().toString());
+            section.add("disabledDimensions", new JsonArray());
+            section.addProperty("clericTradeEnabled", values.clericTradeEnabled());
+            if (potion.splashSetting != null) {
+                section.addProperty(potion.splashSetting, values.specialSplash());
+            }
+            config.add(potion.id, section);
+        });
+        return config;
+    }
+
+    private static final Map<String, String> TOP_LEVEL_NOTES = Map.of(
+            "playerHeadDropsEnabled", "Allows named heads to drop when one player kills another. Keep Inventory prevents drops. Default: false.",
+            "playerHeadDropChance", "Chance per eligible kill, from 0 (never) to 1 (always). Applies only when head drops are enabled. Default: 0.5 (50%).",
+            "potionStackingEnabled", "Allows stacks of up to 16. Match the setting on the client and server for consistent inventory previews. Default: false.",
+            "home", "Teleports each affected player to their last recorded bed by default.",
+            "returning", "Teleports each affected player to their last recorded death location.",
+            "wanderlust", "Chooses a separate random destination for each player in the current dimension by default. Built-in travel is unavailable in the End.",
+            "friendship", "Craft an unlinked potion with a player head. The linked player must be online and accept the request.");
+
+    private static final Map<String, String> POTION_NOTES = Map.of(
+            "enabled", "Allows brewing and use, plus any supported cleric trade or Friendship linking. Default: true.",
+            "basePotion", "Potion ID for the brewing base. Default: minecraft:awkward.",
+            "disabledDimensions", "Dimension IDs where the potion cannot be used or take effect, such as \"minecraft:the_nether\". Default: [].",
+            "clericTradeEnabled", "Allows the Expert cleric trade, including existing offers. Friendship has no cleric trade. Default: true.",
+            "splashToThrowerBed", "Sends players caught in a splash to the thrower's recorded bed. Requires a player thrower with a recorded bed. Default: false.",
+            "splashSharedDestination", "Shares one Wayfarer destination per splash. The built-in End restriction and cooldown apply even with FTB Essentials. Default: false.",
+            "splashEnabled", "Allows brewing Friendship with gunpowder. An unlinked splash can be bound with a head. A linked splash sends one consent request for the affected players. Default: false.");
+
+    private static String formatConfig(JsonObject config) {
+        var output = new StringBuilder(CONFIG_HEADER).append('\n')
+                .append("// Edit the server config for multiplayer or this instance's config for single-player. Restart after editing.\n")
+                .append("{\n");
+        var fields = config.entrySet().iterator();
+        while (fields.hasNext()) {
+            var field = fields.next();
+            String key = field.getKey();
+            var value = field.getValue();
+            var potion = findPotion(key);
+            writeComment(output, TOP_LEVEL_NOTES.get(key));
+            if (potion != null && value.isJsonObject()) {
+                for (String setting : value.getAsJsonObject().keySet()) {
+                    String note = setting.equals("reagent")
+                            ? "Item ID for the brewing ingredient. Default: minecraft:" + potion.defaultReagent + "."
+                            : POTION_NOTES.get(setting);
+                    if (note != null) {
+                        writeComment(output, setting + " - " + note);
+                    }
+                }
+            }
+            output.append("  ").append(CONFIG_GSON.toJson(key)).append(": ")
+                    .append(CONFIG_GSON.toJson(value).replace("\n", "\n  "));
+            output.append(fields.hasNext() ? ",\n\n" : "\n");
+        }
+        return output.append("}\n").toString();
+    }
+
+    private static void writeComment(StringBuilder output, String note) {
+        if (note != null) {
+            output.append("  // ").append(note).append('\n');
+        }
+    }
+
+    private static Potion findPotion(String key) {
+        for (var potion : Potion.values()) {
+            if (potion.id.equals(key)) {
+                return potion;
+            }
+        }
+        return null;
     }
 
     private static void updateConfigFile(Path file, JsonObject json) {
-        boolean needsSplashSettings = false;
-        for (var potion : Potion.values()) {
-            if (potion.splashSetting != null && (!json.has(potion.id)
-                    || json.get(potion.id).isJsonObject() && !json.getAsJsonObject(potion.id).has(potion.splashSetting))) {
-                needsSplashSettings = true;
+        var updated = defaultConfig(defaults());
+        for (var field : json.entrySet()) {
+            String key = field.getKey();
+            if (key.equals("_notes")) {
+                continue;
             }
-        }
-        boolean needsNotes = !json.has("_notes") || !json.get("_notes").isJsonObject()
-                || !json.getAsJsonObject("_notes").has("groupSplash");
-        if (!needsNotes && !needsSplashSettings && json.has("playerHeadDropsEnabled") && json.has("playerHeadDropChance")) {
-            return;
+            var value = field.getValue();
+            if (findPotion(key) != null && value.isJsonObject()) {
+                var section = updated.getAsJsonObject(key);
+                value.getAsJsonObject().entrySet().forEach(setting -> section.add(setting.getKey(), setting.getValue()));
+            } else {
+                updated.add(key, value);
+            }
         }
         try {
-            var updated = new JsonObject();
-            updated.add("_notes", needsNotes ? configNotes() : json.get("_notes"));
-            if (!json.has("playerHeadDropsEnabled")) {
-                updated.addProperty("playerHeadDropsEnabled", false);
-            }
-            if (!json.has("playerHeadDropChance")) {
-                updated.addProperty("playerHeadDropChance", DEFAULT_HEAD_DROP_CHANCE);
-            }
-            json.entrySet().stream().filter(entry -> !entry.getKey().equals("_notes"))
-                    .forEach(entry -> updated.add(entry.getKey(), entry.getValue()));
-            for (var potion : Potion.values()) {
-                if (potion.splashSetting == null) {
-                    continue;
-                }
-                if (!updated.has(potion.id)) {
-                    updated.add(potion.id, new JsonObject());
-                }
-                if (updated.get(potion.id).isJsonObject() && !updated.getAsJsonObject(potion.id).has(potion.splashSetting)) {
-                    updated.getAsJsonObject(potion.id).addProperty(potion.splashSetting, false);
-                }
-            }
             Path temporary = Files.createTempFile(file.getParent(), "wayfarer-potions-", ".tmp");
             try {
-                try (var writer = Files.newBufferedWriter(temporary)) {
-                    new GsonBuilder().setPrettyPrinting().create().toJson(updated, writer);
-                }
+                Files.writeString(temporary, formatConfig(updated));
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } finally {
                 Files.deleteIfExists(temporary);
             }
         } catch (IOException e) {
-            LOGGER.warn("Could not add new Wayfarer Potions settings and notes to {}.", file, e);
+            LOGGER.warn("Could not add inline Wayfarer Potions config notes to {}.", file, e);
         }
     }
 

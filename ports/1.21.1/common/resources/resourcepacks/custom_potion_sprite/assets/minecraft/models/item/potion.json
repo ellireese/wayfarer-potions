@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {"layer0": "minecraft:item/potion_overlay", "layer1": "minecraft:item/potion"},
+  "overrides": [
+    {"predicate": {"wayfarer:drink_sprite": 0.25}, "model": "wayfarer:item/home_potion"},
+    {"predicate": {"wayfarer:drink_sprite": 0.5}, "model": "wayfarer:item/returning_potion"},
+    {"predicate": {"wayfarer:drink_sprite": 0.75}, "model": "wayfarer:item/wanderlust_potion"}
+  ]
+}

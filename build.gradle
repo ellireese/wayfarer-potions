@@ -1,20 +1,82 @@
+def targets = [
+    '1.21.1':  [fabricApi: '0.116.19+1.21.1', neoforge: '21.1.269', neoRange: '[21.1.269,21.2)', javaVersion: 21, packMajor: 34, packMinor: 0],
+    '1.21.11': [fabricApi: '0.141.7+1.21.11', neoforge: '21.11.48', neoRange: '[21.11.48,21.12)', javaVersion: 21, packMajor: 75, packMinor: 0],
+    '26.3':    [fabricApi: '0.168.0+26.3', neoforge: '26.3.0.118', neoRange: '[26.3.0.118,26.4)', javaVersion: 25, packMajor: 97, packMinor: 1],
+    '26.4':    [fabricApi: '0.169.4+26.4', neoforge: '26.4.0.34-beta', neoRange: '[26.4.0.34-beta,26.4.1)', javaVersion: 25, packMajor: 104, packMinor: 0],
+    '26.4.1':  [fabricApi: '0.170.1+26.4.1', neoforge: '26.4.1.7-beta', neoRange: '[26.4.1.7-beta,26.4.2)', javaVersion: 25, packMajor: 104, packMinor: 0]
+]
+def minecraftVersion = providers.gradleProperty('minecraftVersion').getOrElse('26.3')
+if (!targets.containsKey(minecraftVersion)) {
+    throw new GradleException("Unsupported Minecraft target: ${minecraftVersion}")
+}
+ext.minecraftVersion = minecraftVersion
+ext.minecraftTarget = targets[minecraftVersion]
+
+def legacy = minecraftVersion.startsWith('1.21.')
+def configureLegacySources = { sourceSet, projectDir, loader, kind ->
+    def releases = minecraftVersion == '1.21.1' ? ['1.21.1', '1.21.11'] : ['1.21.11']
+    def overlays = releases.collectMany { release ->
+        [file("ports/${release}/${loader}/${kind}"), file("ports/${release}/common/${kind}")]
+    }
+    def directories = overlays + [new File(projectDir, "src/main/${kind}"), file("common/src/main/${kind}")]
+    sourceSet.setSrcDirs(directories)
+    sourceSet.exclude { candidate ->
+        def path = candidate.relativePath.pathString
+        def index = directories.findIndexOf { new File(it, path) == candidate.file }
+        if (index < 0 || directories.take(index).any { new File(it, path).isFile() }) {
+            return true
+        }
+        if (minecraftVersion == '1.21.1' && path.startsWith('dev/ellireese/wayfarer/mixin/client/DialogScreen')) {
+            return true
+        }
+        if (kind == 'resources') {
+            return path.startsWith('data/wayfarer/recipe/brewing/') || path.startsWith('data/wayfarer/villager_trade/')
+                    || path.startsWith('data/minecraft/tags/villager_trade/')
+        }
+        return path.startsWith('dev/ellireese/wayfarer/mixin/') &&
+                ['BrewingRecipeMixin.java', 'ItemInstanceMixin.java', 'RecipeMapMixin.java', 'TradeAvailabilityMixin.java'].contains(candidate.file.name)
+    }
+}
+
 subprojects {
     group = 'dev.ellireese'
     version = '2.0.1'
+    def metadata = [modVersion: version, minecraftVersion: minecraftVersion,
+                    fabricApi: rootProject.minecraftTarget.fabricApi.split('\\+')[0],
+                    neoRange: rootProject.minecraftTarget.neoRange,
+                    packMajor: rootProject.minecraftTarget.packMajor, packMinor: rootProject.minecraftTarget.packMinor,
+                    javaVersion: rootProject.minecraftTarget.javaVersion, fmlVersion: legacy ? '1' : '12',
+                    fabricMinecraft: minecraftVersion == '26.3' ? '~26.3' : minecraftVersion,
+                    neoMinecraft: minecraftVersion == '26.3' ? '[26.3,26.4)' : "[${minecraftVersion}]"]
 
     plugins.withType(JavaPlugin).configureEach {
-        java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-        sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
-        sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+        java.toolchain.languageVersion = JavaLanguageVersion.of(rootProject.minecraftTarget.javaVersion)
+        if (legacy) {
+            configureLegacySources(sourceSets.main.java, projectDir, project.name, 'java')
+            configureLegacySources(sourceSets.main.resources, projectDir, project.name, 'resources')
+        } else {
+            sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
+            sourceSets.main.java.srcDir rootProject.file(minecraftVersion == '26.3' ? 'common/src/mc26_3/java' : 'common/src/mc26_4/java')
+            sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+        }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
-            options.compilerArgs += ['-proc:none']
+            if (!legacy) options.compilerArgs += ['-proc:none']
         }
         tasks.named('jar') {
             archiveBaseName = "wayfarer-potions-${project.name}"
+            if (minecraftVersion != '26.3') {
+                archiveClassifier = legacy && project.name == 'fabric' ? "dev-mc${minecraftVersion}" : "mc${minecraftVersion}"
+            }
             from(rootProject.file('LICENSE'))
             preserveFileTimestamps = false
             reproducibleFileOrder = true
+        }
+        tasks.named('processResources') {
+            inputs.properties(metadata)
+            filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'resourcepacks/custom_potion_sprite/pack.mcmeta']) {
+                expand(metadata)
+            }
         }
     }
 }

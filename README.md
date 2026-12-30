@@ -1,6 +1,6 @@
 # Wayfarer Potions
 
-Wayfarer Potions 2.0 adds four brewable teleportation potions to Minecraft 26.3 on Fabric and NeoForge.
+Wayfarer Potions 2.0 adds four brewable teleportation potions to Minecraft on Fabric and NeoForge.
 
 | Potion | Brew an Awkward Potion with | Destination |
 | --- | --- | --- |
@@ -23,7 +23,17 @@ personal.
 
 ## Install
 
-Install the JAR for your loader on the client and server. Fabric requires Fabric Loader 0.20.1 or later and Fabric API for Minecraft 26.3. The NeoForge build targets NeoForge 26.3.0.118 or later in the 26.3 series. Both builds use Java 25.
+Wayfarer Potions 2.0.1 supports Minecraft **1.21.1, 1.21.11, 26.3, 26.4, and 26.4.1** on both **Fabric** and **NeoForge**. Install the JAR for your Minecraft version and loader on both the client and server. Fabric requires Fabric Loader 0.20.1 or later and the Fabric API build for your Minecraft version.
+
+| Minecraft | Java | Fabric API | NeoForge |
+| --- | --- | --- | --- |
+| 1.21.1 | 21 | 0.116.19+1.21.1 | 21.1.269 or later in the 21.1 series |
+| 1.21.11 | 21 | 0.141.7+1.21.11 | 21.11.48 or later in the 21.11 series |
+| 26.3 | 25 | 0.168.0+26.3 | 26.3.0.118 or later in the 26.3 series |
+| 26.4 | 25 | 0.169.4+26.4 | 26.4.0.34-beta |
+| 26.4.1 | 25 | 0.170.1+26.4.1 | 26.4.1.7-beta |
+
+The 26.3 downloads have no Minecraft version suffix. The other downloads end in `-mc<version>.jar`.
 
 To use the alternate bottle art, enable **Custom Wayfarer Potion Sprite** under **Options > Resource Packs**. The bundled pack starts disabled and includes sprites for the drinkable and splash versions of all four potions.
 
@@ -63,15 +73,19 @@ The first launch creates `config/wayfarer-potions.json`. On a dedicated server,
 edit the server's file. In single-player, edit the file in your game instance.
 Restart Minecraft or the server after editing.
 
-The generated config includes a `_notes` section that explains each setting.
-Existing configs receive the notes and any missing head-drop and group splash
-settings at startup.
+The generated config uses `//` comments and groups each potion's notes above
+its section. The file is still named `wayfarer-potions.json`. Select **JSON with
+Comments (JSONC)** in your editor to highlight the comments. On startup, Wayfarer
+reformats older configs and keeps existing setting values.
 The settings below show the defaults.
 
-```json
+```jsonc
 {
+  // Allows named heads to drop when one player kills another.
   "playerHeadDropsEnabled": false,
+  // Chance per eligible kill when head drops are enabled. 0.5 means 50%.
   "playerHeadDropChance": 0.5,
+  // Allows stacks of up to 16.
   "potionStackingEnabled": false,
   "home": {
     "enabled": true,
@@ -81,6 +95,11 @@ The settings below show the defaults.
     "clericTradeEnabled": true,
     "splashToThrowerBed": false
   },
+  // Teleports each affected player to their last recorded death location.
+  // enabled - Allows brewing, use, and cleric trades.
+  // basePotion and reagent - Set the brewing ingredients.
+  // disabledDimensions - Lists dimensions where the potion cannot be used.
+  // clericTradeEnabled - Allows the Expert cleric trade.
   "returning": {
     "enabled": true,
     "basePotion": "minecraft:awkward",
@@ -134,13 +153,17 @@ using its built-in random teleport.
 
 ## Build from Source
 
-Install a JDK 25 and point `JAVA_HOME` at it. Run the Gradle wrapper from the repository root. The first build downloads Minecraft and the loader dependencies.
+Install JDK 25 and set `JAVA_HOME` to it before running the Gradle wrapper. Also install JDK 21 to build the 1.21.x targets. Gradle finds it through Java toolchain discovery. The first build downloads Minecraft and the loader dependencies.
 
 ```sh
 ./gradlew build
+./gradlew -PminecraftVersion=1.21.1 build
+./gradlew -PminecraftVersion=1.21.11 build
+./gradlew -PminecraftVersion=26.4 build
+./gradlew -PminecraftVersion=26.4.1 build
 ```
 
-On Windows, use `gradlew.bat build`. The release JARs appear under `fabric/build/libs/` and `neoforge/build/libs/`.
+The default target is 26.3. In PowerShell, use `./gradlew.bat` and quote each version argument, for example `'-PminecraftVersion=1.21.11'`. Find the release JARs in `fabric/build/libs/` and `neoforge/build/libs/`. Compatibility JARs include `mc` followed by the Minecraft version in their filenames.
 
 ## Credits and License
 

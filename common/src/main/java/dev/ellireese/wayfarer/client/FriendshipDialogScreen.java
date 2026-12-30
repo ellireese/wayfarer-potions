@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
-import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.MultiActionDialog;
@@ -16,10 +15,11 @@ import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Vector2i;
 
-public final class FriendshipDialogScreen extends DialogScreen<MultiActionDialog> {
+public final class FriendshipDialogScreen extends FriendshipDialogBase {
     private static final int MAX_BUTTON_WIDTH = 115;
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_GAP = 5;
+    private static final int BODY_BUTTON_GAP = 19;
     private final MultiActionDialog request;
     private Button blockButton;
     private Component blockTooltip;
@@ -43,10 +43,10 @@ public final class FriendshipDialogScreen extends DialogScreen<MultiActionDialog
         int lastButtonCenter = height - BUTTON_HEIGHT / 2 - 8;
         int preferredButtonCenter = Math.max(Math.round(height * 0.56f), Math.round(height * 0.46f) + 29);
         int buttonCenterY = Math.min(lastButtonCenter, Math.max(preferredButtonCenter,
-                bodyY + bodyHeight + BUTTON_HEIGHT / 2 + 12));
-        if (bodyY + bodyHeight + 12 > buttonCenterY - BUTTON_HEIGHT / 2) {
+                bodyY + bodyHeight + BUTTON_HEIGHT / 2 + BODY_BUTTON_GAP));
+        if (bodyY + bodyHeight + BODY_BUTTON_GAP > buttonCenterY - BUTTON_HEIGHT / 2) {
             bodyY = firstBodyY;
-            int maxBodyHeight = Math.max(1, buttonCenterY - BUTTON_HEIGHT / 2 - 12 - bodyY);
+            int maxBodyHeight = Math.max(1, buttonCenterY - BUTTON_HEIGHT / 2 - BODY_BUTTON_GAP - bodyY);
             int bodyX = Math.round(width * 0.513f) - bodyWidth / 2;
             addRenderableWidget(new FittingMultiLineTextWidget(bodyX, bodyY, bodyWidth, maxBodyHeight, body.contents(), font));
             bodyLines = List.of();
@@ -69,8 +69,7 @@ public final class FriendshipDialogScreen extends DialogScreen<MultiActionDialog
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    protected void extractFriendship(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int titleX = Math.round(width * 0.516f);
         int titleY = Math.round(height * 0.353f);
         float titleScale = titleScale();
@@ -87,7 +86,7 @@ public final class FriendshipDialogScreen extends DialogScreen<MultiActionDialog
             lineY += font.lineHeight;
         }
 
-        if (blockTooltip != null && blockButton.isHoveredOrFocused()) {
+        if (blockTooltip != null && (blockButton.isHovered() || blockButton.isFocused())) {
             int above = blockButton.getY() - 6;
             graphics.setTooltipForNextFrame(font, font.split(blockTooltip, Math.max(1, width - 24)),
                     (screenWidth, screenHeight, x, y, tooltipWidth, tooltipHeight) ->

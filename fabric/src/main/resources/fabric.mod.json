@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "wayfarer",
-  "version": "2.0.1",
+  "version": "${modVersion}",
   "name": "Wayfarer Potions",
   "description": "Brewable travel potions for your last death, your last bed, or a random destination.",
   "license": "MIT",
@@ -16,9 +16,9 @@
   },
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.3",
-    "java": ">=25",
-    "fabric-api": ">=0.168.0"
+    "minecraft": "${fabricMinecraft}",
+    "java": ">=${javaVersion}",
+    "fabric-api": ">=${fabricApi}"
   },
   "mixins": [
     "wayfarer.mixins.json"
