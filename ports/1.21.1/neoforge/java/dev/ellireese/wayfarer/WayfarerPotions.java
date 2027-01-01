@@ -50,8 +50,11 @@ public final class WayfarerPotions {
 
     public static void register(IEventBus bus) {
         ITEMS.register("home", () -> WayfarerPotionItem.create("home", HOME));
+        ITEMS.register("splash_home", () -> WayfarerPotionItem.createSplash("home", HOME));
         ITEMS.register("returning", () -> WayfarerPotionItem.create("returning", RETURNING));
+        ITEMS.register("splash_returning", () -> WayfarerPotionItem.createSplash("returning", RETURNING));
         ITEMS.register("wanderlust", () -> WayfarerPotionItem.create("wanderlust", WANDERLUST));
+        ITEMS.register("splash_wanderlust", () -> WayfarerPotionItem.createSplash("wanderlust", WANDERLUST));
         POTIONS.register(bus);
         ITEMS.register(bus);
     }

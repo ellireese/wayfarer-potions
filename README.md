@@ -11,6 +11,10 @@ Wayfarer Potions 2.0 adds four brewable teleportation potions to Minecraft on Fa
 
 Brew Home, Returning, or Wanderlust with gunpowder for splash variants. These three potions have a three-second countdown before teleportation.
 
+In Creative, find the potions under **Food & Drinks** or search by potion name. The `wayfarer:` namespace also finds them. Use `/give @s wayfarer:splash_home`, `/give @s wayfarer:splash_returning`, or `/give @s wayfarer:splash_wanderlust` to get the splash variants directly.
+
+Wayfarer potions cannot be crafted into tipped arrows.
+
 Splash potions affect players in the splash area, including the thrower if they are close enough. Each player hit by Home goes to their own recorded bed. Returning uses each player's own last death location, and Wanderlust selects a random destination separately for each player. A player without a recorded bed or death location stays in place when hit by the corresponding potion.
 
 The group modes are off by default. Set `home.splashToThrowerBed` to `true`
@@ -23,7 +27,9 @@ personal.
 
 ## Install
 
-Wayfarer Potions 2.0.1 supports Minecraft **1.21.1, 1.21.11, 26.3, 26.4, and 26.4.1** on both **Fabric** and **NeoForge**. Install the JAR for your Minecraft version and loader on both the client and server. Fabric requires Fabric Loader 0.20.1 or later and the Fabric API build for your Minecraft version.
+**Minecraft 26.4.1 is the main version for Wayfarer Potions 2.0.2** on both **Fabric** and **NeoForge**. Compatibility builds are also available for 26.4, 26.3, 1.21.11, and 1.21.1. Install the JAR for your Minecraft version and loader on both the client and server. Fabric requires Fabric Loader 0.20.1 or later and the Fabric API build for your Minecraft version.
+
+See the [latest changes](CHANGELOG.md#202) and [download 2.0.2](https://github.com/ellireese/wayfarer-potions/releases/tag/v2.0.2).
 
 | Minecraft | Java | Fabric API | NeoForge |
 | --- | --- | --- | --- |
@@ -35,7 +41,7 @@ Wayfarer Potions 2.0.1 supports Minecraft **1.21.1, 1.21.11, 26.3, 26.4, and 26.
 
 The 26.3 downloads have no Minecraft version suffix. The other downloads end in `-mc<version>.jar`.
 
-To use the alternate bottle art, enable **Custom Wayfarer Potion Sprite** under **Options > Resource Packs**. The bundled pack starts disabled and includes sprites for the drinkable and splash versions of all four potions.
+To use the alternate bottle art, enable **Custom Wayfarer Potion Sprite** under **Options > Resource Packs**. Look for the Wayfarer Potions logo. The bundled pack starts disabled and includes updated sprites for the drinkable and splash versions of all four potions. With the pack off, both Friendship bottles use pink vanilla-style art. Linked Friendship bottles glint with either appearance.
 
 When switching loaders on an existing world, player waypoint and cooldown data use the original loader's attachment storage. Record new bed and death waypoints after switching. Item, effect, and potion IDs are the same on both builds.
 
@@ -159,11 +165,11 @@ Install JDK 25 and set `JAVA_HOME` to it before running the Gradle wrapper. Also
 ./gradlew build
 ./gradlew -PminecraftVersion=1.21.1 build
 ./gradlew -PminecraftVersion=1.21.11 build
+./gradlew -PminecraftVersion=26.3 build
 ./gradlew -PminecraftVersion=26.4 build
-./gradlew -PminecraftVersion=26.4.1 build
 ```
 
-The default target is 26.3. In PowerShell, use `./gradlew.bat` and quote each version argument, for example `'-PminecraftVersion=1.21.11'`. Find the release JARs in `fabric/build/libs/` and `neoforge/build/libs/`. Compatibility JARs include `mc` followed by the Minecraft version in their filenames.
+The default target follows the newest supported Minecraft version, currently **26.4.1**. Use the version argument to build an older target. In PowerShell, use `./gradlew.bat` and quote each version argument, for example `'-PminecraftVersion=1.21.11'`. Find the release JARs in `fabric/build/libs/` and `neoforge/build/libs/`.
 
 ## Credits and License
 

@@ -16,7 +16,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import java.util.UUID;
 
-final class FriendshipPotion extends PotionItem {
+public final class FriendshipPotion extends PotionItem {
     FriendshipPotion() {
         super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Wayfarer.id("friendship"))).stacksTo(16));
     }
@@ -42,6 +42,10 @@ final class FriendshipPotion extends PotionItem {
         var target = Target.from(stack);
         return target == null ? Component.translatable("wayfarer.friendship.unlinked")
                 : Component.translatable("wayfarer.friendship.linked", target.name());
+    }
+
+    public static boolean isLinked(ItemStack stack) {
+        return Target.from(stack) != null;
     }
 
     @Override

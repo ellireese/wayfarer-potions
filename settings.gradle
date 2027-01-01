@@ -7,6 +7,6 @@ pluginManagement {
 }
 rootProject.name = 'wayfarer-potions'
 include 'fabric', 'neoforge'
-if (providers.gradleProperty('minecraftVersion').getOrElse('26.3').startsWith('1.21.')) {
+if (providers.gradleProperty('minecraftVersion').getOrElse('').startsWith('1.21.')) {
     project(':fabric').buildFileName = 'legacy.gradle'
 }

@@ -22,6 +22,9 @@ abstract class BrewingRecipeMixin {
             var link = input.input().get(DataComponents.CUSTOM_DATA);
             if (link != null) {
                 output.set(DataComponents.CUSTOM_DATA, link);
+                if (dev.ellireese.wayfarer.FriendshipPotion.isLinked(input.input())) {
+                    output.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                }
             }
         }
     }

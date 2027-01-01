@@ -1,5 +1,7 @@
 package dev.ellireese.wayfarer;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -30,6 +32,12 @@ public final class WayfarerClient {
     }
 
     private static void filterCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.FOOD_AND_DRINKS)) {
+            for (String id : java.util.List.of("home", "splash_home", "returning", "splash_returning",
+                        "wanderlust", "splash_wanderlust", "friendship", "splash_friendship")) {
+                event.accept(BuiltInRegistries.ITEM.get(Wayfarer.id(id)));
+            }
+        }
         event.getParentEntries().stream().filter(WayfarerPotions::isHiddenVariant).toList()
                 .forEach(stack -> event.remove(stack, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY));
         event.getSearchEntries().stream().filter(WayfarerPotions::isHiddenVariant).toList()
@@ -38,6 +46,7 @@ public final class WayfarerClient {
 
     private static void addTooltip(ItemTooltipEvent event) {
         var stack = event.getItemStack();
+        if (WayfarerConfig.isWayfarerPotion(stack)) event.getToolTip().add(Component.translatable("wayfarer.tooltip.mod_name").withStyle(ChatFormatting.GRAY));
         var potion = WayfarerPotions.fromStack(stack);
         if (!WayfarerPotions.isTravelPotion(potion)) {
             return;

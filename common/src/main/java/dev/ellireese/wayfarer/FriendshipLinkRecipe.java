@@ -41,6 +41,7 @@ final class FriendshipLinkRecipe extends CustomRecipe {
             data.putString("wayfarer_friend_uuid", ingredients.target().uuid().toString());
         }
         CustomData.set(DataComponents.CUSTOM_DATA, result, data);
+        result.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         result.remove(DataComponents.CUSTOM_NAME);
         return result;
     }

@@ -33,6 +33,16 @@ final class WayfarerPotionItem extends PotionItem {
         return new WayfarerPotionItem(properties, name);
     }
 
+    static Item createSplash(String name, Holder<Potion> potion) {
+        return new net.minecraft.world.item.SplashPotionItem(new Properties().stacksTo(16)
+                .component(DataComponents.POTION_CONTENTS, new PotionContents(potion))) {
+            @Override
+            public Component getName(ItemStack stack) {
+                return Component.translatable("item.minecraft.splash_potion.effect." + name);
+            }
+        };
+    }
+
     @Override
     public ItemStack getDefaultInstance() {
         return new ItemStack(this);

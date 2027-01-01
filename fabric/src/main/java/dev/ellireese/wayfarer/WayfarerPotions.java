@@ -46,7 +46,10 @@ public final class WayfarerPotions {
 
     public static void init() {
         Registry.register(BuiltInRegistries.ITEM, Wayfarer.id("home"), WayfarerPotionItem.create("home", HOME));
+        Registry.register(BuiltInRegistries.ITEM, Wayfarer.id("splash_home"), WayfarerPotionItem.createSplash("home", HOME));
         Registry.register(BuiltInRegistries.ITEM, Wayfarer.id("returning"), WayfarerPotionItem.create("returning", RETURNING));
+        Registry.register(BuiltInRegistries.ITEM, Wayfarer.id("splash_returning"), WayfarerPotionItem.createSplash("returning", RETURNING));
         Registry.register(BuiltInRegistries.ITEM, Wayfarer.id("wanderlust"), WayfarerPotionItem.create("wanderlust", WANDERLUST));
+        Registry.register(BuiltInRegistries.ITEM, Wayfarer.id("splash_wanderlust"), WayfarerPotionItem.createSplash("wanderlust", WANDERLUST));
     }
 }

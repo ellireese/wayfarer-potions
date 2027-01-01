@@ -23,9 +23,12 @@ abstract class LegacyPotionColors {
                         && !(WayfarerConfig.identify(stack) != null && LegacyPotionSprites.customSpritesActive())
                         ? stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getColor() : -1,
                 Items.POTION, Items.SPLASH_POTION, BuiltInRegistries.ITEM.get(Wayfarer.id("home")),
+                BuiltInRegistries.ITEM.get(Wayfarer.id("splash_home")),
                 BuiltInRegistries.ITEM.get(Wayfarer.id("returning")),
-                BuiltInRegistries.ITEM.get(Wayfarer.id("wanderlust")));
-        colors.register((stack, layer) -> layer == 0 && !LegacyPotionSprites.customSpritesActive() ? 0xff385dc6 : -1,
+                BuiltInRegistries.ITEM.get(Wayfarer.id("splash_returning")),
+                BuiltInRegistries.ITEM.get(Wayfarer.id("wanderlust")),
+                BuiltInRegistries.ITEM.get(Wayfarer.id("splash_wanderlust")));
+        colors.register((stack, layer) -> layer == 0 && !LegacyPotionSprites.customSpritesActive() ? 0xffff6fa8 : -1,
                 BuiltInRegistries.ITEM.get(Wayfarer.id("friendship")), BuiltInRegistries.ITEM.get(Wayfarer.id("splash_friendship")));
     }
 }

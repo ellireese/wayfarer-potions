@@ -1,3 +1,4 @@
+// List targets in release order so the newest supported Minecraft version is the default.
 def targets = [
     '1.21.1':  [fabricApi: '0.116.19+1.21.1', neoforge: '21.1.269', neoRange: '[21.1.269,21.2)', javaVersion: 21, packMajor: 34, packMinor: 0],
     '1.21.11': [fabricApi: '0.141.7+1.21.11', neoforge: '21.11.48', neoRange: '[21.11.48,21.12)', javaVersion: 21, packMajor: 75, packMinor: 0],
@@ -5,7 +6,7 @@ def targets = [
     '26.4':    [fabricApi: '0.169.4+26.4', neoforge: '26.4.0.34-beta', neoRange: '[26.4.0.34-beta,26.4.1)', javaVersion: 25, packMajor: 104, packMinor: 0],
     '26.4.1':  [fabricApi: '0.170.1+26.4.1', neoforge: '26.4.1.7-beta', neoRange: '[26.4.1.7-beta,26.4.2)', javaVersion: 25, packMajor: 104, packMinor: 0]
 ]
-def minecraftVersion = providers.gradleProperty('minecraftVersion').getOrElse('26.3')
+def minecraftVersion = providers.gradleProperty('minecraftVersion').getOrElse(targets.keySet().last())
 if (!targets.containsKey(minecraftVersion)) {
     throw new GradleException("Unsupported Minecraft target: ${minecraftVersion}")
 }
@@ -40,7 +41,7 @@ def configureLegacySources = { sourceSet, projectDir, loader, kind ->
 
 subprojects {
     group = 'dev.ellireese'
-    version = '2.0.1'
+    version = '2.0.2'
     def metadata = [modVersion: version, minecraftVersion: minecraftVersion,
                     fabricApi: rootProject.minecraftTarget.fabricApi.split('\\+')[0],
                     neoRange: rootProject.minecraftTarget.neoRange,

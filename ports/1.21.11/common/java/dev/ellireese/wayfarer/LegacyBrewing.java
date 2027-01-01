@@ -27,6 +27,9 @@ public final class LegacyBrewing {
                 if (!(input.getItem() instanceof FriendshipPotion) || !WayfarerConfig.get(known).specialSplash()) return ItemStack.EMPTY;
                 var output = bottle("splash_friendship");
                 output.set(DataComponents.CUSTOM_DATA, input.get(DataComponents.CUSTOM_DATA));
+                if (dev.ellireese.wayfarer.FriendshipPotion.isLinked(input)) {
+                    output.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                }
                 return output;
             }
             if (input.getItem() instanceof WayfarerPotionItem || input.is(Items.POTION)) {
